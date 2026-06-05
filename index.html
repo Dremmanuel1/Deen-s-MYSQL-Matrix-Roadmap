@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deen_Mysql_Learning_Portal</title>
+    <link rel="icon" type="image/png" href="mysql_logo.png">
+    <script src="https://cdn.tailwindcss.com" defer></script>
+    <link rel="preload" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"></noscript>
+    <style>
+        /* Layout stability: prevent shifting and scrollbar flashing */
+        html { height: 100%; overflow-y: scroll; }
+        body { height: 100%; overflow: hidden; }
+        
+        /* THEME: light mode accents (white background, blue primary, yellow/red accents) */
+        .locked-module { filter: grayscale(1) opacity(0.6); }
+        .active-tab { border-left: 4px solid #2563eb; background-color: #eff6ff; color: #0f172a; }
+        /* Override dark Tailwind utilities for the white theme */
+        .text-slate-300 { color: #334155 !important; }
+        .text-slate-400 { color: #475569 !important; }
+        .text-slate-500 { color: #475569 !important; }
+        .text-slate-600 { color: #475569 !important; }
+        .text-slate-200 { color: #475569 !important; }
+        .text-slate-100 { color: #0f172a !important; }
+        .text-white { color: #0f172a !important; }
+        .bg-slate-900, .bg-slate-950 { background-color: #f8fafc !important; }
+        .bg-slate-900\/80 { background-color: rgba(248,250,252,0.8) !important; }
+        .bg-slate-900\/60 { background-color: rgba(248,250,252,0.6) !important; }
+        .bg-blue-950\/40 { background-color: rgba(191,219,254,0.4) !important; }
+        .border-slate-800 { border-color: #e2e8f0 !important; }
+        h4.text-white { color: #0f172a !important; }
+        pre.bg-slate-950.text-white { color: #0f172a !important; }
+        .border-slate-900\/40 { border-color: rgba(226,232,240,0.4) !important; }
+        .border-blue-800\/60 { border-color: rgba(30,64,175,0.6) !important; }
+        .hover\:bg-slate-900\/60:hover { background-color: rgba(248,250,252,0.6) !important; }
+        /* Smooth transition for mobile menu drawer - prevent layout shift */
+        #sidebar { transition: transform 0.3s ease-in-out; will-change: transform; flex-shrink: 0; }
+        main { flex-shrink: 0; }
+        /* Prevent overlay and scrollbar from affecting layout */
+        #sidebar-overlay.hidden ~ main { width: 100%; }
+    </style>
+</head>
+<body class="bg-white text-slate-900 font-sans antialiased">
+
+    <!-- Header Module: edit site title, status and topbar styles here -->
+    <header class="bg-white text-slate-900 sticky top-0 z-50 px-4 py-3 flex justify-between items-center border-b border-slate-200 shadow-sm">
+        <div class="flex items-center space-x-3">
+            <button id="menu-toggle" class="lg:hidden text-2xl text-slate-500 hover:text-blue-700 focus:outline-none">
+                <i class='bx bx-menu' id="menu-icon"></i>
+            </button>
+            <div class="flex items-center space-x-2">
+                <i class='bx bxs-terminal text-blue-600 text-2xl'></i>
+                <span class="font-bold text-base tracking-wider text-slate-800 font-mono">Deen_Mysql_Learning_Portal</span>
+            </div>
+        </div>
+        <div class="text-xs bg-white px-3 py-1.5 rounded border border-slate-200 flex items-center space-x-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span class="text-slate-500 font-mono hidden sm:inline">System Matrix:</span> 
+            <span id="live-date" class="font-mono text-blue-600 font-semibold"></span>
+        </div>
+    </header>
+
+    <div class="max-w-[1600px] mx-auto flex relative min-h-[calc(100vh-57px)]">
+        
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden"></div>
+        
+        <!-- Sidebar Module: edit navigation and roadmap display here -->
+        <aside id="sidebar" class="fixed lg:static top-[57px] left-0 bottom-0 w-80 sm:w-85 bg-white border-r border-slate-200 flex flex-col z-40 transform -translate-x-full lg:translate-x-0 overflow-y-auto h-[calc(100vh-57px)]">
+            <div class="p-4 border-b border-slate-200 bg-slate-100/80">
+                <h1 class="font-bold text-sm text-slate-800 tracking-wide uppercase">SQL Matrix Roadmap</h1>
+                <p class="text-xs text-slate-500 mt-1">Goal: Production Mobile App DBMS Administration</p>
+            </div>
+            
+            <nav id="course-outline" class="flex-1 divide-y divide-slate-800/60">
+                </nav>
+        </aside>
+
+        <!-- Main Content Module: primary viewport where modules render -->
+        <main class="flex-1 bg-white p-4 sm:p-8 lg:p-12 overflow-y-auto w-full">
+            <div id="active-content-viewport" class="max-w-3xl mx-auto space-y-8 bg-white p-5 sm:p-8 rounded-xl border border-slate-200 shadow-lg">
+                <div class="text-center py-20">
+                    <i class='bx bx-git-branch animate-spin text-4xl text-blue-600'></i>
+                    <p class="text-slate-500 mt-4 text-sm font-mono">Parsing relational curriculum nodes...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Third-party helpers: Formspree AJAX -->
+    <script src="https://unpkg.com/@formspree/ajax@1" defer></script>
+
+    <!-- App Logic Module: interactive rendering, forms and navigation -->
+    <script>
+        // Production Timeline Anchor Point: June 4, 2026
+        const START_DATE = new Date("2026-06-04T00:00:00");
+
+                /* Module data: set `video` to a YouTube embed URL (recommended) or a watch URL.
+                     Accepted examples:
+                         - https://www.youtube.com/embed/VIDEO_ID  (recommended)
+                         - https://www.youtube.com/watch?v=VIDEO_ID (will be converted automatically)
+                     Leave `video` empty ("") for modules without video. */
+                const courseData = [
+            {
+                id: 0, week: 0, day: 0,
+                title: "Mod 0: Welcome & Instructor Onboarding",
+                desc: "Meet your guide, break down application engineering vs analytics, and map out the roadmap.",
+                video: "https://www.youtube.com/watch?v=27axs9dO7AE&pp=ygUVaW50cm9kdWN0aW9uIHRvIG15c3Fs",
+                type: "welcome",
+                content: `
+                    <div class="space-y-6 text-slate-700">
+                        <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 bg-slate-100 p-4 rounded-xl border border-slate-200">
+                            <img src="dreams_logo.PNG" alt="Emmanuel Olugbodi" class="w-16 h-16 rounded-full object-cover shadow-inner shadow-black">
+                            <div class="text-center sm:text-left">
+                                <h4 class="text-lg font-bold text-slate-900 font-mono">Emmanuel Olugbodi AMBCS</h4>
+                                <p class="text-xs text-blue-400 font-medium">Software Engineer • Graphic Designer </p>
+                            </div>
+                        </div>
+                        <p class="leading-relaxed">
+                            Welcome! I am <strong>Emmanuel</strong>. My background spans pure Mathematics, statistical modeling, and production software engineering. 
+                            I build database systems from scratch and teach the exact skills needed to manage real-life MySQL workloads.
+                        </p>
+                        <p class="leading-relaxed">
+                            Over the next 3 weeks, we will move beyond simple queries.
+                            You will learn how to run, tune, and troubleshoot a production-grade relational backend, 
+                            then use analytics queries to turn raw data into business insights, we will use your RFP Web App as case study everywhere possible.
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
+                            <div class="p-4 bg-slate-900/80 rounded-lg border border-slate-800">
+                                <h5 class="font-bold text-blue-400 font-mono text-sm uppercase mb-2"><i class='bx bx-refresh text-lg align-middle mr-1'></i> Week 1</h5>
+                                <p class="text-xs leading-relaxed text-slate-400">Install MySQL, manage the service, define schemas, choose data types, and run the basic CRUD operations that power every mobile app.</p>
+                            </div>
+                            <div class="p-4 bg-slate-900/80 rounded-lg border border-slate-800">
+                                <h5 class="font-bold text-emerald-400 font-mono text-sm uppercase mb-2"><i class='bx bx-line-chart text-lg align-middle mr-1'></i> Week 2</h5>
+                                <p class="text-xs leading-relaxed text-slate-400">Learn filter logic, aggregation, grouping, date analysis, and string cleaning so your reports become accurate and reliable.</p>
+                            </div>
+                            <div class="p-4 bg-slate-900/80 rounded-lg border border-slate-800">
+                                <h5 class="font-bold text-yellow-300 font-mono text-sm uppercase mb-2"><i class='bx bx-filter text-lg align-middle mr-1'></i> Week 3</h5>
+                                <p class="text-xs leading-relaxed text-slate-400">Master joins, subqueries, window functions, validation, and a capstone project that demonstrates professional data workflows.</p>
+                            </div>
+                            <div class="p-4 bg-slate-900/80 rounded-lg border border-slate-800">
+                                <h5 class="font-bold text-red-300 font-mono text-sm uppercase mb-2"><i class='bx bx-briefcase text-lg align-middle mr-1'></i> Final Review</h5>
+                                <p class="text-xs leading-relaxed text-slate-400">Package your scripts, project documentation, and analytical insights into a portfolio-ready GitHub repository.</p>
+                            </div>
+                        </div>
+                        <div class="bg-blue-950/40 border border-blue-800/60 p-4 rounded-xl text-sm text-blue-300">
+                            <i class='bx bxs-bulb text-lg mr-1 text-blue-400 align-middle'></i> <strong>Your Target Goal:</strong> By Day 21, you'll think like a seasoned DBMS admin who knows how to host data locally, clean messy rows, and structure optimized relational models for analytics.</div>
+                    </div>
+                `
+            },
+            // WEEK 1
+            {
+                id: 1, week: 1, day: 1,
+                title: "Mod 1: Intro to Data Analytics & SQL",
+                desc: "Understanding structured data layout matrices, relational storage design models, and analytics architectures.",
+                video: "https://www.youtube.com/embed/HXV3zeQKqGY",
+                type: "lecture",
+                content: `
+                    <div class="space-y-5 text-slate-700">
+                        <p>To run database maintenance for a mobile app, you must understand how records are stored, indexed, and retrieved. Databases structure inputs using tables, keys, and typed columns so queries stay fast even as volume grows.</p>
+                        <h4 class="text-slate-900 font-mono text-base font-bold mt-4">Core Data Architecture Concepts:</h4>
+                        <ul class="list-disc list-inside space-y-2 text-sm text-slate-500 pl-2">
+                            <li><strong class="text-slate-900">Database:</strong> A managed container of related tables, views, and objects that belong to the same application domain.</li>
+                            <li><strong class="text-slate-900">Table:</strong> A defined collection of rows and columns, where each column has an enforced data type and each row is a unique record.</li>
+                            <li><strong class="text-slate-900">Primary Key (PK):</strong> A mandatory unique identifier for each row that enables fast lookups and stable relationships.</li>
+                            <li><strong class="text-slate-900">Foreign Key (FK):</strong> A connection from one table to another that ensures relational integrity and supports normalized data models.</li>
+                        </ul>
+                        <h4 class="text-slate-900 font-mono text-base font-bold">Analytics vs Application Workloads:</h4>
+                        <p class="text-sm text-slate-500">Application engineering (OLTP) requires rapid row-level writes and strong consistency. Analytics (OLAP) focuses on scanning large datasets, grouping values, and producing business reports. Both worlds depend on the same underlying relational structure.</p>
+                        <h4 class="text-slate-900 font-mono text-base font-bold">SQL Query Anatomy:</h4>
+                        <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border border-slate-200 text-xs font-mono">
+SELECT column_list
+FROM table_name
+WHERE condition
+GROUP BY grouping_columns
+HAVING aggregate_condition
+ORDER BY sort_columns
+LIMIT number_of_rows;
+                        </pre>
+                        <p class="text-sm text-slate-500">Understanding this pattern helps you read almost every SQL statement you will write during this course.</p>
+                    </div>
+                `
+            },
+          {
+    id: 2,
+    week: 1,
+    day: 2,
+    title: "Mod 2: Linux Essentials for Data Analysts & Database Professionals",
+    desc: "Master the Linux terminal, file system, permissions, package management, processes, and data handling workflows required for working with MySQL databases.",
+    video: "https://www.youtube.com/embed/oxuRscg_3_w",
+    type: "lecture",
+    content: `
+        <div class="space-y-6 text-slate-300">
+
+            <p>
+                Nearly every production database server in the world runs on Linux.
+                Whether you become a Data Analyst, Data Engineer, Database Administrator,
+                or Backend Developer, you will constantly interact with Linux servers.
+                Before writing SQL queries, you must understand how data files are stored,
+                managed, moved, secured, and processed inside the operating system.
+            </p>
+
+            <h4 class="text-slate-900 font-bold text-base">
+                Learning Objectives
+            </h4>
+
+            <ul class="list-disc pl-6 space-y-2">
+                <li>Understand the Linux file system structure</li>
+                <li>Navigate directories confidently using terminal commands</li>
+                <li>Create, move, rename, and delete files</li>
+                <li>Manage datasets from the command line</li>
+                <li>Understand Linux permissions and ownership</li>
+                <li>Install software using package managers</li>
+                <li>Monitor processes and system resources</li>
+                <li>Locate MySQL data directories and log files</li>
+                <li>Prepare CSV datasets for database imports</li>
+            </ul>
+
+            <h4 class="text-slate-900 font-bold text-base">
+                1. Understanding Linux Directory Structure
+            </h4>
+
+            <p>
+                Linux organizes files in a tree-like hierarchy beginning at the root
+                directory (/). Understanding common folders helps you locate data,
+                software, configuration files, and database storage locations.
+            </p>
+
+            <pre class="bg-slate-950 text-emerald-400 p-4 rounded-lg text-xs">
+/                 Root directory
+/home             User files
+/etc              Configuration files
+/var              Application data
+/var/lib/mysql    MySQL database storage
+/var/log          Log files
+/usr              Installed software
+/tmp              Temporary files
+            </pre>
+
+            <h4 class="text-slate-900 font-bold text-base">
+                2. Basic Navigation Commands
+            </h4>
+
+            <pre class="bg-slate-950 text-emerald-400 p-4 rounded-lg text-xs">
+pwd               # Show current location
+ls                # List files
+ls -la            # Show hidden files
+cd Documents      # Move into directory
+cd ..             # Move back one level
+cd ~              # Return to home folder
+clear             # Clear terminal screen
+            </pre>
+
+            <h4 class="text-slate-900 font-bold text-base">
+                3. Creating and Managing Files
+            </h4>
+
+            <pre class="bg-slate-950 text-emerald-400 p-4 rounded-lg text-xs">
+mkdir datasets
+mkdir mysql_lab
+
+touch sales.csv
+touch customers.csv
+
+cp sales.csv backup_sales.csv
+mv sales.csv raw_sales.csv
+
+rm backup_sales.csv
+rmdir empty_folder
+            </pre>
+
+            <p>
+                Analysts frequently receive CSV files from clients or business systems.
+                These commands help organize incoming datasets before importing them into MySQL.
+            </p>
+
+            <h4 class="text-slate-900 font-bold text-base">
+                4. Viewing Dataset Content
+            </h4>
+
+            <pre class="bg-slate-950 text-emerald-400 p-4 rounded-lg text-xs">
+cat sales.csv
+head sales.csv
+tail sales.csv
+less sales.csv
+wc -l sales.csv
+            </pre>
+
+            <p>
+                Before importing data into MySQL, always inspect file structure,
+                row counts, and formatting.
+            </p>
+
+            <h4 class="text-slate-900 font-bold text-base">
+                5. Searching for Files
+            </h4>
+
+            <pre class="bg-slate-950 text-emerald-400 p-4 rounded-lg text-xs">
+find . -name "*.csv"
+find /home -name "sales.csv"
+
+locate sales.csv
+            </pre>
+
+            <p>
+                Large organizations may store thousands of files across servers.
+                Search commands help quickly locate datasets and logs.
+            </p>
+
+            <h4 class="text-slate-900 font-bold text-base">
+                6. Understanding Linux Permissions
+            </h4>
+
+            <p>
+                Databases rely heavily on permissions for security.
+                Incorrect permissions can prevent MySQL from accessing data.
+            </p>
+
+            <pre class="bg-slate-950 text-emerald-400 p-4 rounded-lg text-xs">
+ls -l
+
+chmod 755 project_folder
+chmod 644 sales.csv
+
+chown username sales.csv
+            </pre>
+
+            <p>
+                Permission meanings:
+            </p>
+
+            <ul class="list-disc pl-6">
+                <li>r = Read</li>
+                <li>w = Write</li>
+                <li>x = Execute</li>
+            </ul>
+
+            <h4 class="text-slate-900 font-bold text-base">
+                7. Installing Software with APT
+            </h4>
+
+            <pre class="bg-slate-950 text-emerald-400 p-4 rounded-lg text-xs">
+sudo apt update
+sudo apt upgrade
+sudo apt install mysql-server
+sudo apt install mysql-client
+            </pre>
+
+            <p>
+                Linux Mint uses the APT package manager for installing software.
+                We will use it throughout this course.
+            </p>
+
+            <h4 class="text-slate-900 font-bold text-base">
+                8. Monitoring Running Processes
+            </h4>
+
+            <pre class="bg-slate-950 text-emerald-400 p-4 rounded-lg text-xs">
+ps aux
+top
+htop
+
+systemctl status mysql
+            </pre>
+
+            <p>
+                Database administrators frequently monitor running services
+                and troubleshoot server performance issues.
+            </p>
+
+            <h4 class="text-slate-900 font-bold text-base">
+                9. Working with MySQL Files
+            </h4>
+
+            <pre class="bg-slate-950 text-emerald-400 p-4 rounded-lg text-xs">
+cd /var/lib/mysql
+sudo ls -la
+
+cd /var/log
+sudo ls
+            </pre>
+
+            <p>
+                This is where MySQL stores databases and logs on many Linux systems.
+                Understanding these locations helps during backup and troubleshooting.
+            </p>
+
+            <h4 class="text-slate-900 font-bold text-base">
+                10. Data Analyst Workflow Example
+            </h4>
+
+            <pre class="bg-slate-950 text-emerald-400 p-4 rounded-lg text-xs">
+mkdir analyst_project
+
+cd analyst_project
+
+touch sales_data.csv
+
+head sales_data.csv
+
+wc -l sales_data.csv
+
+mkdir backups
+
+cp sales_data.csv backups/
+
+ls -la
+            </pre>
+
+            <p>
+                This simple workflow mirrors the first steps analysts perform before
+                importing data into a database for querying and reporting.
+            </p>
+
+            <h4 class="text-slate-900 font-bold text-base">
+                Practical
+            </h4>
+
+            <ol class="list-decimal pl-6 space-y-2">
+                <li>Create a folder named mysql_course.</li>
+                <li>Create three CSV files inside it.</li>
+                <li>Rename one file.</li>
+                <li>Copy another file into a backup folder.</li>
+                <li>Display the first 10 lines of a CSV file.</li>
+                <li>Check the file permissions.</li>
+                <li>Install htop using APT.</li>
+                <li>Verify whether MySQL service is running.</li>
+            </ol>
+
+            
+
+        </div>
+    `
+},
+          {
+    id: 3,
+    week: 1,
+    day: 3,
+    title: "Mod 3: MySQL Installation & Environment",
+    desc: "How MySQL actually runs on your system — installing it, managing the service, and understanding how apps connect to it on Linux.",
+    video: "https://www.youtube.com/embed/2HVMiPPuP7g",
+    type: "lecture",
+    content: `
+        <div class="space-y-6 text-slate-700">
+
+            <p>
+                Before we start writing SQL or doing any “data analysis magic”, we need to first set something straight:
+                MySQL is not just an app you open like Chrome or VS Code.
+                It is a <b>service</b> that runs quietly in the background of your system.
+            </p>
+
+            <p>
+                Think of it like this — your mobile app (like Uber, WhatsApp, or Flutterwave) is just the front-end.
+                The real work happens behind the scenes inside a database server like MySQL.
+            </p>
+
+            <p>
+                So in this lesson, we are doing something very important:
+                we are setting up the “engine room” where all our data will live.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">
+                1. MySQL is Just a Background Service
+            </h4>
+
+            <p>
+                On Linux (like the one we installed on your machine), MySQL runs like a silent worker in the background.
+                You don’t open it — it runs automatically and waits for requests.
+            </p>
+
+            <p>
+                That means if MySQL is OFF, no matter how perfect your code is, nothing will work.
+                Your app will just be shouting “database error”.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border text-xs font-mono">
+sudo systemctl status mysql       # Check if MySQL is running
+sudo systemctl start mysql        # Turn it on
+sudo systemctl stop mysql         # Turn it off
+sudo systemctl restart mysql      # Restart it when things misbehave
+sudo systemctl enable mysql       # Make it start automatically when PC boots
+            </pre>
+
+            <p>
+                In real life, devs don’t joke with this part.
+                If server no run, everything don die — simple.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">
+                2. Installing MySQL (One Time Setup)
+            </h4>
+
+            <p>
+                This is the part where we actually install the database engine on your Linux system.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border text-xs font-mono">
+sudo apt update
+sudo apt upgrade -y
+sudo apt install mysql-server -y
+            </pre>
+
+            <p>
+                After this, MySQL will automatically start running on your system.
+                You don’t need to keep reinstalling it.
+            </p>
+
+            <h4 class="text-slate-900 text-base font-bold">
+                3. Securing Your MySQL (Very Important)
+            </h4>
+
+            <p>
+                When MySQL is freshly installed, it’s like a new house with no gate.
+                Anybody can just walk in if you don’t secure it.
+            </p>
+
+            <p>
+                So we run a setup tool that helps us lock things down properly.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border text-xs font-mono">
+sudo mysql_secure_installation
+            </pre>
+
+            <p>
+                It will ask you things like:
+            </p>
+
+            <ul class="list-disc pl-6 space-y-1">
+                <li>Set root password (very important)</li>
+                <li>Remove anonymous users</li>
+                <li>Disable remote root login</li>
+                <li>Remove test database</li>
+            </ul>
+
+            <p>
+                Just follow it step by step. No need to rush.
+                This is what makes your database safe in real production systems.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">
+                4. Entering MySQL (CLI Mode)
+            </h4>
+
+            <p>
+                This is where things start to feel “real”.
+                Instead of clicking buttons, we talk directly to the database using commands.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border text-xs font-mono">
+mysql -u root -p
+            </pre>
+
+            <p>
+                After this, you are inside MySQL itself.
+                Anything you type here is talking directly to the database engine.
+            </p>
+
+            <h4 class="text-slate-900 text-base font-bold">
+                5. Creating Your First Database
+            </h4>
+
+            <p>
+                A database is just a container where your data lives.
+                Like a folder on your laptop, but for structured data.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border text-xs font-mono">
+SHOW DATABASES;
+CREATE DATABASE student_db;
+USE student_db;
+DROP DATABASE old_db;
+            </pre>
+
+            <p>
+                Most apps you use every day (Instagram, banking apps, etc.)
+                have their own database like this running behind them.
+            </p>
+
+            <h4 class="text-slate-900 text-base font-bold">
+                6. How Apps Actually Connect to MySQL
+            </h4>
+
+            <p>
+                This part is where people usually get confused, but it’s simple.
+            </p>
+
+            <p>
+                When an app wants data, it connects like this:
+            </p>
+
+            <ul class="list-disc pl-6 space-y-1">
+                <li>Server: your laptop or cloud server</li>
+                <li>Port: 3306 (MySQL default door)</li>
+                <li>Username: database user</li>
+                <li>Password: access key</li>
+                <li>Database name: where the data lives</li>
+            </ul>
+
+            <p>
+                If any of these is wrong, connection fails. Simple.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border text-xs font-mono">
+sudo ss -tulnp | grep 3306
+            </pre>
+
+            <p>
+                This command just confirms:
+                “Is MySQL actually open and listening?”
+            </p>
+
+            <h4 class="text-slate-900 text-base font-bold">
+                7. Where MySQL Stores Its Data
+            </h4>
+
+            <p>
+                MySQL stores everything physically on your system.
+                It’s not magic — it’s just files.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border text-xs font-mono">
+/var/lib/mysql
+/etc/mysql/
+/var/log/mysql/
+            </pre>
+
+            <p>
+                So when people say “database crashed”, sometimes it’s just file or permission issues.
+            </p>
+
+            <h4 class="text-slate-900 text-base font-bold">
+                8. Logs (Where You Find Problems)
+            </h4>
+
+            <p>
+                If MySQL is not behaving well, logs will tell you why.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border text-xs font-mono">
+sudo tail -n 50 /var/log/mysql/error.log
+            </pre>
+
+            <p>
+                In real jobs, nobody guesses problems.
+                You check logs first.
+            </p>
+
+            <h4 class="text-slate-900 text-base font-bold">
+                Practical Task
+            </h4>
+
+            <ol class="list-decimal pl-6 space-y-2">
+                <li>Install MySQL on your Linux system</li>
+                <li>Check if it is running</li>
+                <li>Secure the installation</li>
+                <li>Login to MySQL CLI</li>
+                <li>Create a database called <code>class_db</code></li>
+                <li>Check port 3306 is active</li>
+                <li>Locate MySQL folders on your system</li>
+            </ol>
+
+           
+
+        </div>
+    `
+},
+{
+    id: 4, week: 1, day: 4,
+    title: "Mod 4: Tables and Data Types",
+    desc: "Designing table schemas, choosing correct data types, enforcing constraints, and structuring tables for real applications.",
+    video: "https://www.youtube.com/embed/V61gT9bKExQ",
+    type: "lecture",
+    content: `
+        <div class="space-y-6 text-slate-700">
+
+            <p>
+                At this point, you’re no longer just “storing data” — you’re designing how your system thinks about data.
+                Bad table design will not show errors immediately. It shows up later as bugs, duplicates, slow queries, and messy logic in your app.
+                So the goal here is simple: design tables that don’t fight you later.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">1. What a Table Really Is (Think Like a System)</h4>
+            <p class="text-sm text-slate-500">
+                A table is not just rows and columns. It represents a single “thing” in your system.
+                For example:
+            </p>
+
+            <ul class="list-disc list-inside space-y-2 text-sm text-slate-500 pl-2">
+                <li><strong class="text-slate-900">users</strong> → people using your app</li>
+                <li><strong class="text-slate-900">posts</strong> → content they create</li>
+                <li><strong class="text-slate-900">payments</strong> → transactions happening in the system</li>
+            </ul>
+
+            <p class="text-sm text-slate-500">
+                If you find yourself mixing multiple “things” in one table, the design is already starting to break.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">2. Choosing Data Types (This is where beginners usually mess up)</h4>
+
+            <p class="text-sm text-slate-500">
+                Data types are not academic. They affect speed, storage, and validation.
+                Pick wrong types and your database will either reject data or silently behave badly.
+            </p>
+
+            <ul class="list-disc list-inside space-y-3 text-sm text-slate-500 pl-2">
+
+                <li>
+                    <strong class="text-slate-900">VARCHAR</strong> — for text that varies in length.
+                    <br/>Example: usernames, emails, city names.
+                    <br/><span class="text-slate-400">Don’t overthink it — if it’s text and not huge, this is your default.</span>
+                </li>
+
+                <li>
+                    <strong class="text-slate-900">INT</strong> — for whole numbers.
+                    <br/>Example: user IDs, counts, quantities.
+                    <br/><span class="text-slate-400">Most systems rely heavily on INT as identifiers.</span>
+                </li>
+
+                <li>
+                    <strong class="text-slate-900">DATE / DATETIME</strong> — for anything time-related.
+                    <br/>Example: created_at, booking_date.
+                    <br/><span class="text-slate-400">If you need to filter, sort, or track history — this matters a lot.</span>
+                </li>
+
+                <li>
+                    <strong class="text-slate-900">BOOLEAN</strong> — true/false logic.
+                    <br/>Example: is_active, is_verified.
+                    <br/><span class="text-slate-400">Cleaner than using 0/1 everywhere manually in your app logic.</span>
+                </li>
+
+            </ul>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">3. Primary Keys (Every table needs a backbone)</h4>
+
+            <p class="text-sm text-slate-500">
+                A primary key uniquely identifies every row in a table. Without it, your data becomes untrackable.
+                In real systems, this is usually an auto-increment ID.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border border-slate-200 text-xs font-mono">
+user_id INT AUTO_INCREMENT PRIMARY KEY
+</pre>
+
+            <p class="text-sm text-slate-500">
+                Rule of thumb: never rely on names, emails, or any editable field as identity. Those change. IDs don’t.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">4. Constraints (Your database should reject bad data for you)</h4>
+
+            <p class="text-sm text-slate-500">
+                Don’t trust the frontend to “behave.” The database must enforce rules at its level.
+            </p>
+
+            <ul class="list-disc list-inside space-y-2 text-sm text-slate-500 pl-2">
+                <li><strong class="text-slate-900">NOT NULL</strong> → field must always have a value</li>
+                <li><strong class="text-slate-900">UNIQUE</strong> → prevents duplicates (emails, usernames)</li>
+                <li><strong class="text-slate-900">DEFAULT</strong> → fallback value when none is provided</li>
+            </ul>
+
+            <p class="text-sm text-slate-500">
+                These are simple rules, but they prevent 50% of real-world bugs in production systems.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">5. Example: A Realistic Table Design</h4>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border border-slate-200 text-xs font-mono">
+CREATE TABLE user_profiles (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+
+    device_os VARCHAR(20) NOT NULL DEFAULT 'Android',
+
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
+);
+</pre>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">6. Indexing (Speed vs Cost trade-off)</h4>
+
+            <p class="text-sm text-slate-500">
+                Indexes are like a search shortcut for your database.
+                Without them, MySQL scans everything row-by-row.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border border-slate-200 text-xs font-mono">
+CREATE INDEX idx_user_device_os ON user_profiles(device_os);
+</pre>
+
+            <p class="text-sm text-slate-500">
+                Important mindset: indexes improve reads, but slow down writes.
+                So you don’t index everything — only what you actually search/filter on.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">Final Mental Model</h4>
+
+            <p class="text-sm text-slate-500">
+                If you remember nothing else:
+            </p>
+
+            <ul class="list-disc list-inside space-y-2 text-sm text-slate-500 pl-2">
+                <li>Tables represent “things” in your system</li>
+                <li>Data types define how safely and efficiently data behaves</li>
+                <li>Primary keys define identity</li>
+                <li>Constraints enforce rules without relying on your frontend</li>
+                <li>Indexes are performance tools, not decoration</li>
+            </ul>
+
+            <p class="text-sm text-slate-500">
+                If you get this wrong early, everything built on top becomes harder than it should be.
+            </p>
+
+        </div>
+    `
+},
+{
+    id: 5, week: 1, day: 5,
+    title: "Mod 5: CRUD Operations",
+    desc: "Inserting rows, selecting fields, modifying records, and deleting rows cleanly using real-world SQL patterns.",
+    video: "https://www.youtube.com/embed/yPu6qV5byu4",
+    type: "lecture",
+    content: `
+        <div class="space-y-6 text-slate-700">
+
+            <p>
+                CRUD is where your database starts behaving like a real system.
+                Every app you’ve ever used — signup, login, profile update, deleting a post — all of it is just CRUD under the hood.
+                Once you understand this properly, you stop thinking in “queries” and start thinking in “actions users perform.”
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">1. CREATE (Inserting Data into the System)</h4>
+
+            <p class="text-sm text-slate-500">
+                This is where new data enters your system. Every signup form, every new record, every uploaded item eventually becomes an INSERT.
+                The key thing here is not just inserting — it’s inserting clean, structured data that matches your schema.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border border-slate-200 text-xs font-mono">
+INSERT INTO user_profiles (username, device_os, email) 
+VALUES ('Emmanuel_praise', 'Android', 'dreams@example.com');
+</pre>
+
+            <p class="text-sm text-slate-500">
+                Rule you should carry everywhere: if your INSERT is messy, your entire database becomes messy over time.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">2. READ (Getting Data Back Out)</h4>
+
+            <p class="text-sm text-slate-500">
+                Reading data is not just “SELECT *”. In real systems, you are almost always filtering, sorting, or limiting results.
+                Think of it as: you are asking the database a very specific question.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border border-slate-200 text-xs font-mono">
+SELECT user_id, username, device_os, email 
+FROM user_profiles 
+WHERE is_active = TRUE 
+ORDER BY created_at DESC;
+</pre>
+
+            <p class="text-sm text-slate-500">
+                Notice what’s happening: you are not dumping everything. You are shaping the output into something usable.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">3. UPDATE (Changing Existing Data Safely)</h4>
+
+            <p class="text-sm text-slate-500">
+                This is where most beginners make dangerous mistakes — updating without conditions.
+                A missing WHERE clause can silently modify your entire table.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border border-slate-200 text-xs font-mono">
+UPDATE user_profiles 
+SET device_os = 'iOS' 
+WHERE user_id = 1;
+</pre>
+
+            <p class="text-sm text-slate-500">
+                Always assume your UPDATE is risky. One wrong query in production can affect thousands of users instantly.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">4. DELETE (Removing Data)</h4>
+
+            <p class="text-sm text-slate-500">
+                Deletion is permanent unless you’ve built soft-delete systems.
+                In real applications, you usually don’t delete immediately — you mark records as inactive first.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border border-slate-200 text-xs font-mono">
+DELETE FROM user_profiles 
+WHERE user_id = 2;
+</pre>
+
+            <p class="text-sm text-slate-500">
+                A safer alternative in production systems is often:
+                <code>is_active = FALSE</code> instead of deleting outright.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">5. Transactions (Keeping Your Data Safe)</h4>
+
+            <p class="text-sm text-slate-500">
+                Transactions are your safety net.
+                They ensure that a group of operations either fully succeeds or fully fails — nothing in between.
+                Without this, you risk partial updates that corrupt business logic.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border border-slate-200 text-xs font-mono">
+START TRANSACTION;
+
+UPDATE user_profiles 
+SET device_os = 'iOS' 
+WHERE user_id = 1;
+
+DELETE FROM user_profiles 
+WHERE user_id = 2;
+
+COMMIT;
+</pre>
+
+            <p class="text-sm text-slate-500">
+                If something fails in between, the system can roll back everything. That is what protects real financial and user systems.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">6. Safe Update Thinking (Production Mindset)</h4>
+
+            <p class="text-sm text-slate-500">
+                Before running any UPDATE or DELETE, you should always be able to answer:
+                “What exactly will this affect?”
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border border-slate-200 text-xs font-mono">
+UPDATE user_profiles 
+SET is_active = FALSE 
+WHERE created_at < '2025-01-01' 
+AND username != 'admin_user';
+</pre>
+
+            <p class="text-sm text-slate-500">
+                This is how real systems clean up old or inactive records without breaking core accounts.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">Core Mental Model</h4>
+
+            <ul class="list-disc list-inside space-y-2 text-sm text-slate-500 pl-2">
+                <li>INSERT = how data enters your system</li>
+                <li>SELECT = how you ask questions from your system</li>
+                <li>UPDATE = how you modify reality inside your system</li>
+                <li>DELETE = how you remove or deactivate parts of your system</li>
+                <li>TRANSACTIONS = how you prevent partial failure</li>
+            </ul>
+
+            <p class="text-sm text-slate-500">
+                If you understand this properly, every backend system becomes predictable instead of confusing.
+            </p>
+
+        </div>
+    `
+},
+
+           // WEEK 3
+{
+    id: 13, week: 3, day: 15,
+    title: "Mod 11 & 12: DB Relationships & Joins",
+    desc: "Connecting normalized structures and combining relational data using INNER and LEFT joins for real reporting systems like RFP Shield.",
+    video: "https://www.youtube.com/embed/9yeOJ0XHEjw",
+    type: "lecture",
+    content: `
+        <div class="space-y-6 text-slate-700">
+
+            <p>
+                At this stage, you are no longer working with isolated tables.
+                You are building connected systems — the same way real platforms like RFP Shield structure vendor data, bids, and audit logs.
+                Joins are how you reconstruct a full picture from separated data.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">Why joins exist</h4>
+            <p class="text-sm text-slate-500">
+                Normalization splits data across tables to avoid duplication.
+                But applications still need combined views. Joins rebuild that view when needed.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">Join types</h4>
+            <ul class="list-disc list-inside space-y-2 text-sm text-slate-500 pl-2">
+                <li><code>INNER JOIN</code> → only matching records</li>
+                <li><code>LEFT JOIN</code> → all left table records, even without matches</li>
+                <li><code>RIGHT JOIN</code> → all right table records (less commonly used)</li>
+                <li><code>FULL OUTER JOIN</code> → complete combined dataset (audit-style use)</li>
+            </ul>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">RFP Shield example</h4>
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border border-slate-200 text-xs font-mono">
+SELECT v.vendor_name,
+       b.bid_amount,
+       r.rfp_title
+FROM vendors v
+INNER JOIN bids b ON v.vendor_id = b.vendor_id
+INNER JOIN rfps r ON b.rfp_id = r.rfp_id
+WHERE r.created_at >= '2025-01-01';
+            </pre>
+
+            <p class="text-sm text-slate-500">
+                This is how procurement dashboards are built — linking vendors, bids, and RFPs into one view.
+            </p>
+
+        </div>
+    `
+},
+{
+    id: 14, week: 3, day: 16,
+    title: "Mod 13 & 14: Logic Control & Subqueries",
+    desc: "Building conditional SQL logic and nested query systems for advanced filtering and decision-making.",
+    video: "https://www.youtube.com/embed/N-Zg_6z_0wE",
+    type: "lecture",
+    content: `
+        <div class="space-y-6 text-slate-700">
+
+            <p>
+                SQL starts behaving like a logic engine here.
+                You are no longer just fetching data — you are defining rules that determine what data is valid.
+                This is heavily used in approval systems like RFP Shield.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">Subquery patterns</h4>
+            <ul class="list-disc list-inside space-y-2 text-sm text-slate-500 pl-2">
+                <li><code>IN (SELECT ...)</code> → filter based on a dataset</li>
+                <li><code>EXISTS</code> → check if related records exist</li>
+                <li>Correlated subqueries → row-by-row evaluation</li>
+            </ul>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">Example (RFP Shield logic)</h4>
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border border-slate-200 text-xs font-mono">
+SELECT vendor_name,
+       CASE 
+            WHEN score >= 80 THEN 'Approved Vendor'
+            ELSE 'Pending Review'
+       END AS vendor_status
+FROM vendors
+WHERE vendor_id IN (
+    SELECT vendor_id
+    FROM bids
+    WHERE bid_amount < 100000
+);
+            </pre>
+
+            <p class="text-sm text-slate-500">
+                This pattern appears in approval workflows, vendor filtering, and compliance checks.
+            </p>
+
+        </div>
+    `
+},
+{
+    id: 15, week: 3, day: 17,
+    title: "Mod 15 & 16: Window Functions & CTEs",
+    desc: "Advanced analytics queries using ranking systems and structured query blocks for scalable reporting.",
+    video: "https://www.youtube.com/embed/zAmJPdIxBl0",
+    type: "lecture",
+    content: `
+        <div class="space-y-6 text-slate-700">
+
+            <p>
+                This is enterprise-level SQL used in dashboards and analytics engines.
+                In systems like RFP Shield, it is used to rank vendors, score bids, and generate leaderboards.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">CTEs</h4>
+            <p class="text-sm text-slate-500">
+                A CTE breaks a complex query into readable steps using a temporary named result set.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">Window functions</h4>
+            <p class="text-sm text-slate-500">
+                Window functions compute values across rows without collapsing them like GROUP BY.
+            </p>
+
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border border-slate-200 text-xs font-mono">
+WITH ranked_vendors AS (
+    SELECT vendor_name,
+           bid_amount,
+           ROW_NUMBER() OVER (PARTITION BY rfp_id ORDER BY bid_amount ASC) AS rank_position
+    FROM bids
+)
+SELECT *
+FROM ranked_vendors
+WHERE rank_position <= 3;
+            </pre>
+
+            <p class="text-sm text-slate-500">
+                Used in vendor ranking, leaderboard systems, and performance analytics.
+            </p>
+
+        </div>
+    `
+},
+{
+    id: 16, week: 3, day: 18,
+    title: "Mod 17: Data Quality, Validation & Cleaning",
+    desc: "Ensuring database reliability through deduplication, NULL handling, and standardized records.",
+    video: "https://www.youtube.com/embed/qV_S806I8vE",
+    type: "lecture",
+    content: `
+        <div class="space-y-6 text-slate-700">
+
+            <p>
+                Dirty data breaks real systems faster than bad code.
+                In RFP Shield, a duplicated vendor or missing field can distort entire procurement decisions.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">Handling NULLs</h4>
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border border-slate-200 text-xs font-mono">
+SELECT vendor_name,
+       COALESCE(contact_email, 'NOT PROVIDED') AS safe_email,
+       NULLIF(TRIM(phone), '') AS clean_phone
+FROM vendors;
+            </pre>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">Deduplication</h4>
+            <pre class="bg-slate-100 text-slate-800 p-4 rounded-lg border border-slate-200 text-xs font-mono">
+WITH ranked AS (
+    SELECT *,
+           ROW_NUMBER() OVER (PARTITION BY email ORDER BY created_at ASC) AS rn
+    FROM vendors
+)
+SELECT *
+FROM ranked
+WHERE rn = 1;
+            </pre>
+
+            <p class="text-sm text-slate-500">
+                Always assume data coming in is imperfect. The database must enforce correctness, not trust external input.
+            </p>
+
+        </div>
+    `
+},
+{
+    id: 17, week: 3, day: 19,
+    title: "Mod 18: Capstone Analytics Project (RFP Shield Simulation)",
+    desc: "End-to-end database design and analytics system simulation for a procurement platform.",
+    video: "",
+    type: "capstone",
+    content: `
+        <div class="space-y-6 text-slate-700">
+
+            <p>
+                This is your transition into real-world database work.
+                You are building a simplified version of RFP Shield — a system that manages vendors, bids, and evaluations.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">System components</h4>
+            <ul class="list-disc list-inside space-y-2 text-sm text-slate-500 pl-2">
+                <li>customers / vendors</li>
+                <li>rfp listings</li>
+                <li>bids</li>
+                <li>evaluation scores</li>
+                <li>audit logs</li>
+            </ul>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">Why this matters</h4>
+            <p class="text-sm text-slate-500">
+                This structure is identical to real procurement platforms used in enterprise and government systems.
+            </p>
+
+        </div>
+    `
+},
+{
+    id: 18, week: 3, day: 20,
+    title: "Week 3 Final Assessment (Job Readiness Checkpoint)",
+    desc: "Final evaluation of SQL, analytics, and database system design competence.",
+    video: "",
+    type: "assessment",
+    content: `
+        <div class="space-y-6 text-slate-700">
+
+            <p>
+                This is the final stage.
+                The focus is no longer syntax — it is whether you can design and reason about a working database system.
+            </p>
+
+            <h4 class="text-slate-900 font-mono text-base font-bold">What you must show</h4>
+            <ul class="list-disc list-inside space-y-2 text-sm text-slate-500 pl-2">
+                <li>Correct schema design with relationships</li>
+                <li>Join-based reporting across tables</li>
+                <li>Window function usage for ranking</li>
+                <li>Data cleaning and validation logic</li>
+                <li>Organized SQL project structure</li>
+            </ul>
+
+            <p class="text-sm text-slate-500">
+                If this were a real role in RFP Shield, this submission would represent your ability to operate as a junior database analyst.
+            </p>
+
+        </div>
+    `
+}];
+
+        // Default assignment text per module (used when a module has no explicit assignment)
+        const defaultAssignments = {
+            0: "Introduce yourself in a short README and list three learning goals for this course. Submit a link to your GitHub repo.",
+            1: "Create a one-page summary explaining relational vs non-relational storage and commit it to GitHub.",
+            2: "Create a folder structure for a company called BNS_Solutions. Organize folders for Sales, Customers, Reports, and Backups. Create sample CSV files inside each folder and submit screenshots of your terminal commands.",
+            3: "Install MySQL locally (or Docker) and paste your connection steps into a Gist; share the link, Also, In your own words, explain how a mobile app connects to a database. Don’t overthink it, just explain it like you’re talking to a friend, If you can explain it clearly, it means you actually understand it.",
+            4: "Design a user_profiles table schema and submit the CREATE TABLE SQL statement to GitHub.",
+            5: "Write and run a SQL script that demonstrates INSERT, SELECT, UPDATE and DELETE on a demo table; submit the script link.",
+            6: "Package your Week 1 SQL scripts into a GitHub repo and submit the repository link for review.",
+            7: "Provide three example queries that filter and sort a sample transactions table; push them to GitHub.",
+            8: "Write aggregate queries (COUNT, MIN, MAX) on a sample dataset and submit the SQL file link.",
+            9: "Group and report sample sales by category using GROUP BY/HAVING; submit the query link.",
+            10: "Write date-based queries that extract monthly metrics and submit the SQL file link.",
+            11: "Create a set of string-cleaning SQL queries (TRIM, UPPER, SUBSTRING) and submit them.",
+            12: "Bundle Week 2 queries into a single GitHub repo and submit the link for grading.",
+            13: "Model two related tables and write INNER/LEFT JOIN examples; submit the SQL and ER diagram link.",
+            14: "Write two subquery examples that feed into a parent query; submit the SQL file link.",
+            15: "Create a CTE that ranks users per device and submit the SQL script link.",
+            16: "Write SQL that handles NULLs and deduplicates a table; submit the cleaning script.",
+            17: "Build the full RFP Shield schema locally, insert sample data, run analytical queries, and document everything in a GitHub repository named 'deen-mysql-analytics-capstone'.",
+            18: "Push all capstone work to GitHub under 'deen-mysql-analytics-capstone' and submit the repository link."
+        };
+
+        // Gating Engine Core logic
+        function getDaysSinceStart() {
+            const now = new Date();
+            const timeDiff = now.getTime() - START_DATE.getTime();
+            return Math.floor(timeDiff / (1000 * 60 * 60 * 24)) + 1;
+        }
+
+        // Utility: normalize youtube links into an embed URL when possible
+        function normalizeYouTube(url) {
+            if (!url) return '';
+            try {
+                url = url.trim();
+                // Make sure the URL has a protocol for the URL parser
+                let parsed;
+                try {
+                    parsed = new URL(url);
+                } catch (_) {
+                    // try adding https
+                    try { parsed = new URL('https://' + url); } catch (__) { parsed = null; }
+                }
+
+                if (parsed) {
+                    const host = parsed.hostname.replace('www.','');
+                    const path = parsed.pathname || '/';
+                    // embed URL
+                    if (host.includes('youtube.com') && path.startsWith('/embed/')) {
+                        return parsed.href;
+                    }
+                    // watch?v=VIDEO_ID
+                    if (parsed.searchParams && parsed.searchParams.get('v')) {
+                        return `https://www.youtube.com/embed/${parsed.searchParams.get('v')}`;
+                    }
+                    // shorts path
+                    const shortsMatch = path.match(/\/shorts\/([a-zA-Z0-9_-]+)/);
+                    if (shortsMatch && shortsMatch[1]) return `https://www.youtube.com/embed/${shortsMatch[1]}`;
+                    // youtu.be short links
+                    if (host === 'youtu.be') {
+                        const id = path.replace('/', '');
+                        if (id) return `https://www.youtube.com/embed/${id}`;
+                    }
+                }
+
+                // Fallback: if the string looks like a bare id
+                const bare = url.match(/^([a-zA-Z0-9_-]{7,})$/);
+                if (bare && bare[1]) return `https://www.youtube.com/embed/${bare[1]}`;
+
+                return '';
+            } catch (e) { return ''; }
+        }
+
+        // Sidebar Navigation Render Implementation
+        function renderInterface() {
+            const currentDayMilestone = getDaysSinceStart();
+            
+            // Set live navigation tracking timestamps
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('live-date').innerText = new Date().toLocaleDateString('en-US', options);
+
+            const navContainer = document.getElementById('course-outline');
+            navContainer.innerHTML = '';
+
+            let currentWeekSection = null;
+
+            courseData.forEach(module => {
+                // Determine module locking timeline boundary conditions
+                const isLocked = module.day > currentDayMilestone;
+
+                if (currentWeekSection !== module.week) {
+                    currentWeekSection = module.week;
+                    const weekHeader = document.createElement('div');
+                    weekHeader.className = "bg-slate-900 text-slate-400 font-bold px-4 py-2 text-xs uppercase tracking-wider border-y border-slate-800 font-mono";
+                    weekHeader.innerText = currentWeekSection === 0 ? "Introduction" : `Week ${currentWeekSection}`;
+                    navContainer.appendChild(weekHeader);
+                }
+
+                const tab = document.createElement('button');
+                tab.id = `sidebar-tab-${module.id}`;
+                tab.className = `w-full text-left p-4 transition-all duration-150 flex items-start space-x-3 text-sm border-b border-slate-900/40 ${isLocked ? 'locked-module' : 'hover:bg-slate-900/60 text-slate-300'}`;
+                
+                let statusIcon = "<i class='bx bx-radio-circle text-blue-500 text-lg mt-0.5'></i>";
+                if (module.type === 'assessment' || module.type === 'capstone') {
+                    statusIcon = "<i class='bx bx-award text-amber-500 text-lg mt-0.5'></i>";
+                }
+
+                if (isLocked) {
+                    const releaseTargetDate = new Date(START_DATE.getTime() + ((module.day - 1) * 24 * 60 * 60 * 1000));
+                    tab.innerHTML = `
+                        <div class="flex-shrink-0"><i class='bx bxs-lock text-slate-600 text-lg mt-0.5'></i></div>
+                        <div class="flex-1">
+                            <p class="font-medium text-slate-500 font-mono text-xs">${module.title}</p>
+                            <span class="text-[10px] bg-amber-950/40 text-amber-400 border border-amber-900/60 px-1.5 py-0.5 rounded font-mono mt-1 inline-block">
+                                Dropping: ${releaseTargetDate.toLocaleDateString('en-GB')}
+                            </span>
+                        </div>
+                    `;
+                } else {
+                    tab.innerHTML = `
+                        <div class="flex-shrink-0">${statusIcon}</div>
+                        <div class="flex-1">
+                            <p class="font-semibold text-slate-200 text-xs font-mono">${module.title}</p>
+                            <p class="text-[11px] text-slate-400 truncate max-w-[220px] mt-0.5">${module.desc}</p>
+                        </div>
+                    `;
+                    tab.onclick = () => {
+                        loadModuleViewport(module.id);
+                        closeSidebarOnMobile(); // UX touch: snap closed on selection inside viewports
+                    };
+                }
+
+                navContainer.appendChild(tab);
+            });
+
+            // Automatically open module 0 on startup
+            loadModuleViewport(0);
+        }
+
+        // Viewport Panel Generation Engine
+        function loadModuleViewport(moduleId) {
+            const module = courseData.find(m => m.id === moduleId);
+            if (!module) return;
+
+            courseData.forEach(m => {
+                const el = document.getElementById(`sidebar-tab-${m.id}`);
+                if (el) el.classList.remove('active-tab');
+            });
+            
+            const activeTab = document.getElementById(`sidebar-tab-${moduleId}`);
+            if (activeTab) activeTab.classList.add('active-tab');
+
+            const viewport = document.getElementById('active-content-viewport');
+            
+            // Media section: normalize video URLs and show a clear placeholder when missing/invalid
+            let mediaSection = '';
+            const videoSrc = normalizeYouTube(module.video || '');
+            if (videoSrc) {
+                mediaSection = `
+                    <div class="relative aspect-video w-full rounded-xl overflow-hidden shadow-lg border border-slate-200 bg-black/5">
+                        <iframe class="absolute top-0 left-0 w-full h-full" src="${videoSrc}" title="Learning Module Video Player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                    </div>
+                `;
+            } else if (module.video && module.video.trim() !== '') {
+                // The user provided a video string but it couldn't be parsed—ask them to fix it
+                mediaSection = `
+                    <div class="p-6 rounded-xl border border-rose-300 bg-rose-50 text-rose-800 text-sm">
+                        <strong>Video link appears invalid.</strong>
+                        <div class="mt-2">Please use a YouTube embed URL like <code>https://www.youtube.com/embed/VIDEO_ID</code> or a watch URL and it will be converted automatically.</div>
+                        <div class="mt-3"><a href="${module.video}" target="_blank" class="text-rose-700 underline">Open provided link</a></div>
+                    </div>
+                `;
+            }
+
+            let assignmentForm = '';
+            if (!module.assignment) {
+                module.assignment = defaultAssignments[module.id] || `Complete this module and submit a GitHub repository or working notes link below for review.`;
+            }
+            if (module.assignment) {
+                assignmentForm = `
+                    <div class="bg-rose-50 border border-rose-300 rounded-xl p-4 sm:p-6 mt-8 space-y-4" id="form-container-${module.id}">
+                        <div class="flex items-center space-x-2 text-rose-700 font-bold text-sm font-mono uppercase tracking-wide">
+                            <i class='bx bx-code-alt text-xl text-rose-600'></i>
+                            <h4>Assignment</h4>
+                        </div>
+                        <p class="text-xs text-rose-800 leading-relaxed font-mono bg-rose-50 p-4 rounded-lg border border-rose-200/80">${module.assignment}</p>
+                        
+                        <form id="ajax-form-${module.id}" class="space-y-4 text-slate-300">
+                            <input type="hidden" name="Current Module Node" value="${module.title}">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1 font-mono">GitHub Repository Public Production Link</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500"><i class='bx bxl-github text-lg'></i></span>
+                                    <input type="url" name="github_url" required placeholder="https://github.com/username/repo" class="w-full pl-10 pr-4 py-2 text-xs bg-slate-100 border border-slate-200 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono text-slate-900">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1 font-mono">Student Identifier Name</label>
+                                    <input type="text" name="student_name" required placeholder="Your Name" class="w-full px-3 py-2 text-xs bg-slate-100 border border-slate-200 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none text-slate-900">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1 font-mono">Registered Email Address</label>
+                                    <input type="email" name="student_email" required placeholder="email@domain.com" class="w-full px-3 py-2 text-xs bg-slate-100 border border-slate-200 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none text-slate-900">
+                                </div>
+                            </div>
+                            
+                            <div id="form-status-${module.id}" class="hidden text-xs p-3 rounded font-mono border"></div>
+
+                            <button type="submit" id="submit-btn-${module.id}" class="w-full bg-blue-600 text-white font-bold text-xs uppercase tracking-widest py-3 px-4 rounded hover:bg-blue-700 transition-colors shadow-lg flex items-center justify-center space-x-2 font-mono">
+                                <i class='bx bx-cloud-upload text-base'></i>
+                                <span>Submit Assignment</span>
+                            </button>
+                        </form>
+                    </div>
+                `;
+            }
+
+            viewport.innerHTML = `
+                <div class="border-b border-slate-200 pb-4">
+                    <span class="text-[10px] font-bold text-blue-400 uppercase tracking-widest font-mono">Timeline Instance • Week ${module.week} • Day ${module.day}</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 font-mono tracking-tight">${module.title}</h2>
+                    <p class="text-slate-600 text-xs mt-2 leading-relaxed font-sans">${module.desc}</p>
+                </div>
+
+                <div class="mt-6 text-sm leading-relaxed text-slate-700 space-y-4 font-sans">
+                    ${module.content}
+                </div>
+
+                ${mediaSection}
+
+                ${assignmentForm}
+            `;
+
+            // Wire up asynchronous processing hooks dynamically for active assignments
+            if (module.assignment) {
+                setupFormspreeAjax(module.id);
+            }
+        }
+
+        // Formspree AJAX Integration Handler
+        function setupFormspreeAjax(moduleId) {
+            const form = document.getElementById(`ajax-form-${moduleId}`);
+            const statusBox = document.getElementById(`form-status-${moduleId}`);
+            const submitBtn = document.getElementById(`submit-btn-${moduleId}`);
+
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+                
+                // Set processing state visually
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = "<i class='bx bx-loader-alt animate-spin text-base'></i> <span>Submit assgnment...</span>";
+                
+                const data = new FormData(form);
+                
+                fetch("https://formspree.io/f/xvzngbrl", {
+                    method: "POST",
+                    body: data,
+                    headers: { 'Accept': 'application/json' }
+                }).then(response => {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = "<i class='bx bx-check-circle text-base'></i> <span>Link Submitted Successfully</span>";
+                    
+                    if (response.ok) {
+                        statusBox.className = "text-xs p-3 rounded font-mono border bg-emerald-950/80 text-emerald-400 border-emerald-800";
+                        statusBox.innerHTML = "<strong>Success! Assignment submitted";
+                        statusBox.classList.remove('hidden');
+                        form.reset();
+                    } else {
+                        response.json().then(data => {
+                            statusBox.className = "text-xs p-3 rounded font-mono border bg-rose-950/80 text-rose-400 border-rose-800";
+                            if (Object.hasOwn(data, 'errors')) {
+                                statusBox.innerHTML = data["errors"].map(error => error["message"]).join(", ");
+                            } else {
+                                statusBox.innerHTML = "Operational error encountered transmitting assignment metrics.";
+                            }
+                            statusBox.classList.remove('hidden');
+                        });
+                    }
+                }).catch(error => {
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = "Retry Payload Submission";
+                    statusBox.className = "text-xs p-3 rounded font-mono border bg-rose-950/80 text-rose-400 border-rose-800";
+                    statusBox.innerHTML = "Network connection anomaly detected while processing data pipeline requests.";
+                    statusBox.classList.remove('hidden');
+                });
+            });
+        }
+
+        // Responsive Navigation Control Logic
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        const menuIcon = document.getElementById('menu-icon');
+
+        menuToggle.addEventListener('click', toggleMobileSidebar);
+        overlay.addEventListener('click', toggleMobileSidebar);
+
+        function toggleMobileSidebar() {
+            const isOpened = sidebar.classList.contains('translate-x-0');
+            if (isOpened) {
+                sidebar.classList.remove('translate-x-0');
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+                menuIcon.className = "bx bx-menu";
+            } else {
+                sidebar.classList.remove('-translate-x-full');
+                sidebar.classList.add('translate-x-0');
+                overlay.classList.remove('hidden');
+                menuIcon.className = "bx bx-x";
+            }
+        }
+
+        function closeSidebarOnMobile() {
+            if (window.innerWidth < 1024) {
+                sidebar.classList.remove('translate-x-0');
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+                menuIcon.className = "bx bx-menu";
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', renderInterface);
+    </script>
+</body>
+</html>
